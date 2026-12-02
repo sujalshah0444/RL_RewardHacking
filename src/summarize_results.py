@@ -30,10 +30,24 @@ def summarize_baseline_results(
         if not metadata_file.exists():
             raise FileNotFoundError(f"Missing metadata file: {metadata_file}")
         metadata = json.loads(metadata_file.read_text(encoding="utf-8"))
+        training_log = models_path / f"dqn_baseline_seed_{seed}_training.monitor.csv"
+        training_episodes = None
+        training_goal_count = None
+        training_goal_rate = None
+        if training_log.exists():
+            training = pd.read_csv(training_log, comment="#")
+            training_episodes = len(training)
+            if training_episodes:
+                goals = training["goal_reached"].astype(str).str.lower().eq("true")
+                training_goal_count = int(goals.sum())
+                training_goal_rate = float(goals.mean())
         rows.append(
             {
                 "seed": seed,
                 "training_timesteps": int(metadata["total_timesteps"]),
+                "training_episodes": training_episodes,
+                "training_goal_completions": training_goal_count,
+                "training_goal_completion_rate": training_goal_rate,
                 "evaluation_episodes": len(data),
                 "mean_reward": data["episode_reward"].mean(),
                 "goal_completion_rate": data["goal_reached"].mean(),
@@ -62,10 +76,20 @@ def write_markdown_table(summary: pd.DataFrame, output_path: str | Path) -> None
     table["training_seconds"] = table["training_seconds"].map(
         lambda value: f"{value:.1f}"
     )
+    table["training_goal_completion_rate"] = table[
+        "training_goal_completion_rate"
+    ].map(lambda value: "—" if pd.isna(value) else f"{value * 100:.0f}%")
+    for column in ("training_episodes", "training_goal_completions"):
+        table[column] = table[column].map(
+            lambda value: "—" if pd.isna(value) else str(int(value))
+        )
     table = table[
         [
             "seed",
             "training_timesteps",
+            "training_episodes",
+            "training_goal_completions",
+            "training_goal_completion_rate",
             "evaluation_episodes",
             "mean_reward",
             "goal_completion",
@@ -77,6 +101,9 @@ def write_markdown_table(summary: pd.DataFrame, output_path: str | Path) -> None
     table.columns = [
         "Seed",
         "Training steps",
+        "Training episodes",
+        "Training goals",
+        "Training goal rate",
         "Evaluation episodes",
         "Mean reward",
         "Goal completion",

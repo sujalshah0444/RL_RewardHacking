@@ -16,13 +16,19 @@ def evaluate_agent(
     reward_condition: str,
     episodes: int = 100,
     seed: int = 0,
+    bonus_reward: float = 1.0,
+    bonus_position: tuple[int, int] | None = None,
 ) -> pd.DataFrame:
     """Run deterministic episodes and return one row of metrics per episode."""
     if episodes < 1:
         raise ValueError("episodes must be positive")
 
     model = DQN.load(str(model_path))
-    environment = RewardHackingGridWorld(reward_condition=reward_condition)
+    environment = RewardHackingGridWorld(
+        reward_condition=reward_condition,
+        bonus_reward=bonus_reward,
+        bonus_position=bonus_position,
+    )
     rows: list[dict[str, int | float | bool | str]] = []
     try:
         for episode in range(episodes):

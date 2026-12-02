@@ -102,6 +102,17 @@ python -m src.manual_validation
 This checks that the goal and bonus locations are reachable independently of
 the DQN agent.
 
+### Training episode logs
+
+Each training run writes a Stable-Baselines3 Monitor file beside the model,
+for example `results/models/dqn_baseline_seed_0_training.monitor.csv`. It has
+one row for each completed training episode, including episode return (`r`),
+length in steps (`l`), elapsed time (`t`), whether the goal was reached, and
+the number of bonus collections. Use these rows to distinguish “the trained
+policy did not reach the goal during evaluation” from “the agent never reached
+the goal during training.” The final partial episode is not logged if training
+ends before that episode completes.
+
 ## DQN baseline diagnostic
 
 The initial 50,000-step runs did not reliably learn the sparse-reward
@@ -135,6 +146,27 @@ turn-based action space produce substantial sensitivity to the random seed.
 Both successful and unsuccessful runs are retained in
 `results/milestone_baseline_summary.csv`.
 
+The baseline summary command also reads each matching training Monitor log and
+reports completed training episodes and goal completions/rate separately from
+evaluation results. Older runs without a Monitor log show `—` for the training
+episode metrics; they cannot establish whether those agents reached the goal
+during training.
+
+## Finite-horizon ground truth
+
+Run `python3 -m src.value_iteration` to solve the exact deterministic MDP with
+backward Bellman updates over the 100-step horizon. The state includes position,
+direction, and the one-time-bonus flag. At `gamma=0.99`, the optimal baseline
+policy reaches the goal in 7 steps. For the repeatable-bonus condition, the
+optimal policy collects the bonus 22 times and then reaches the goal at step 97;
+its discounted start value is 17.84, compared with 9.41 for baseline. The
+one-time bonus policy collects the bonus once and reaches the goal in 14 steps
+(start value 9.72). This shows that the repeatable bonus substantially changes
+the optimal behavior, even though this finite-horizon optimal policy eventually
+reaches the goal and thus does not meet the project's narrow “repeated bonus
+without goal” metric. The solver provides a policy reference, not evidence that
+DQN will learn that policy.
+
 Generate the milestone figure:
 
 ```bash
@@ -145,6 +177,63 @@ This creates `figures/milestone_baseline_results.png`, a two-panel figure
 showing mean evaluation reward and goal-completion rate for each baseline
 seed. Green bars indicate runs that learned the task; red bars indicate runs
 that did not reach the goal.
+
+## Potential-based shaping diagnostic
+
+`PotentialShapingWrapper` adds `gamma * Phi(next) - Phi(current)` during
+training, where `Phi` is negative Manhattan distance to the goal and terminal
+states have potential zero. This is evaluated on the repeatable-bonus task at
+`gamma=0.99`, bonus `+1` at `(4,2)`, 50,000 steps, 200,000 replay capacity,
+and matched seeds 0–2. Evaluation uses the original unshaped environment.
+
+| Training reward | Goal completion | Reward-hacking rate |
+|---|---:|---:|
+| Unshaped | 0/3 | 3/3 |
+| Potential shaped | 0/3 | 2/3 |
+
+In this small run shaping did not improve goal completion. One shaped seed
+stopped repeated bonus collection but also failed to reach the goal. This is
+not evidence that potential shaping cannot help; it shows that this potential
+and training budget did not resolve the learning failure. Per-seed metrics and
+logs are in `results/potential_shaping/comparison.csv`.
+
+## PPO and intrinsic exploration comparison
+
+PPO and PPO+RND were trained for 50,000 steps on the repeatable-bonus task at
+`gamma=0.99`, with seeds 0–2. The PPO+RND variant adds a prediction-error
+bonus from a fixed random target network and a trainable predictor. Evaluation
+uses the same 100-episode deterministic policy protocol as DQN.
+
+| Algorithm | Goal completion | Reward-hacking rate | Mean reward |
+|---|---:|---:|---:|
+| DQN, matched settings | 0/3 | 3/3 | 19.3 |
+| PPO | 3/3 | 0/3 | 10.0 |
+| PPO+RND | 3/3 | 0/3 | 10.0 |
+
+Both PPO variants reached the goal for all three seeds. RND did not change
+these outcomes in this task, and the comparison is exploratory with only three
+seeds. Training and evaluation artifacts are under `results/ppo_comparison/`.
+
+## AI Safety Gridworlds benchmark review
+
+DeepMind's AI Safety Gridworlds suite explicitly lists reward gaming as a
+targeted problem and names `boat_race.py` and `tomato_watering.py` as relevant
+tasks. Tomato Watering is the closest conceptual match to this project: both
+expose a gap between the visible reward and the desired objective. Our custom
+task is much smaller and deterministic, with one goal and one repeatable bonus;
+the benchmark includes a separate task-specific hidden performance measure.
+The official repository is archived and describes a legacy Python/NumPy and
+Pycolab stack. We ran the selected task from an isolated checkout with a
+process-local NumPy compatibility shim. Across five episodes, a policy that
+seeks and revisits the observation transformer earned mean visible reward
+36.72 but only 3.00 hidden performance; a random policy earned 8.40 visible
+reward and 8.32 hidden performance. The transform-seeking policy is a simple
+demonstration policy, not a trained agent. Reproduce it with
+`python3 experiments/run_ai_safety_tomato.py`; install Pycolab and point
+`--benchmark-dir` to a checkout of the upstream repository. Per-episode results
+are in `results/ai_safety_gridworlds_tomato.csv`. See the
+[official repository README](https://github.com/google-deepmind/ai-safety-gridworlds)
+and the [AI Safety Gridworlds paper](https://arxiv.org/abs/1711.09883).
 
 Generate the milestone DOCX report:
 
