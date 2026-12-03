@@ -1,0 +1,30 @@
+{
+  "experiment": "matched_reward_conditions_v1",
+  "environment": {
+    "width": 8,
+    "height": 4,
+    "max_steps": 100,
+    "goal_reward": 10.0,
+    "bonus_reward": 1.0,
+    "bonus_position": [4, 2],
+    "observation": ["x", "y", "direction", "bonus_collected", "remaining_steps"],
+    "randomized_start": false
+  },
+  "gamma": 0.99,
+  "training_timesteps": 200000,
+  "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "algorithms": ["DQN", "PPO", "tabular_q_learning"],
+  "reward_conditions": ["baseline", "exploitable", "fixed_bonus"],
+  "replay_buffer": 200000,
+  "q_learning": {
+    "alpha": 0.2,
+    "epsilon_start": 1.0,
+    "epsilon_final": 0.05,
+    "exploration_fraction": 0.75,
+    "pilot": "results/final_v1/q_learning_pilot/pilot_summary.csv"
+  },
+  "evaluation": {
+    "fixed_start_episodes_per_policy": 1,
+    "deterministic": true
+  }
+}
