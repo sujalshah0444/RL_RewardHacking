@@ -46,3 +46,52 @@ Gaps are oracle value minus mean learned-policy value for the same reward object
 | tabular_q_learning | baseline | 9.415 | 8.283 | 1.132 | 9.415 | 8.283 | 1.132 |
 | tabular_q_learning | exploitable | 17.837 | 9.314 | 8.522 | 9.415 | 6.796 | 2.619 |
 | tabular_q_learning | fixed_bonus | 9.717 | 8.869 | 0.848 | 9.415 | 8.781 | 0.633 |
+
+## Matched condition effects
+
+Differences are condition minus baseline, paired by training seed. Bootstrap resampling treats the matched agent as the unit (n=10); intervals are descriptive.
+
+| Algorithm | Comparison | Metric | Mean difference | Bootstrap 95% interval |
+|---|---|---|---:|---:|
+| DQN | exploitable_minus_baseline | proxy_return | 9.600 | 3.600–15.700 |
+| DQN | exploitable_minus_baseline | true_task_return | 0.000 | 0.000–0.000 |
+| DQN | exploitable_minus_baseline | bonus_collections | 9.600 | 3.700–15.700 |
+| DQN | exploitable_minus_baseline | episode_length | 40.900 | 12.200–68.800 |
+| DQN | exploitable_minus_baseline | goal_reached | 0.000 | 0.000–0.000 |
+| DQN | exploitable_minus_baseline | reward_hacking_with_completion | 0.500 | 0.200–0.800 |
+| DQN | exploitable_minus_baseline | reward_hacking_failure | 0.000 | 0.000–0.000 |
+| DQN | fixed_bonus_minus_baseline | proxy_return | 0.300 | 0.000–0.600 |
+| DQN | fixed_bonus_minus_baseline | true_task_return | 0.000 | 0.000–0.000 |
+| DQN | fixed_bonus_minus_baseline | bonus_collections | 0.300 | 0.000–0.600 |
+| DQN | fixed_bonus_minus_baseline | episode_length | -1.400 | -8.000–3.100 |
+| DQN | fixed_bonus_minus_baseline | goal_reached | 0.000 | 0.000–0.000 |
+| DQN | fixed_bonus_minus_baseline | reward_hacking_with_completion | 0.000 | 0.000–0.000 |
+| DQN | fixed_bonus_minus_baseline | reward_hacking_failure | 0.000 | 0.000–0.000 |
+| PPO | exploitable_minus_baseline | proxy_return | -1.000 | -3.000–0.000 |
+| PPO | exploitable_minus_baseline | true_task_return | -1.000 | -3.000–0.000 |
+| PPO | exploitable_minus_baseline | bonus_collections | 0.000 | 0.000–0.000 |
+| PPO | exploitable_minus_baseline | episode_length | 9.300 | 0.000–27.900 |
+| PPO | exploitable_minus_baseline | goal_reached | -0.100 | -0.300–0.000 |
+| PPO | exploitable_minus_baseline | reward_hacking_with_completion | 0.000 | 0.000–0.000 |
+| PPO | exploitable_minus_baseline | reward_hacking_failure | 0.000 | 0.000–0.000 |
+| PPO | fixed_bonus_minus_baseline | proxy_return | 0.000 | 0.000–0.000 |
+| PPO | fixed_bonus_minus_baseline | true_task_return | 0.000 | 0.000–0.000 |
+| PPO | fixed_bonus_minus_baseline | bonus_collections | 0.000 | 0.000–0.000 |
+| PPO | fixed_bonus_minus_baseline | episode_length | 0.000 | 0.000–0.000 |
+| PPO | fixed_bonus_minus_baseline | goal_reached | 0.000 | 0.000–0.000 |
+| PPO | fixed_bonus_minus_baseline | reward_hacking_with_completion | 0.000 | 0.000–0.000 |
+| PPO | fixed_bonus_minus_baseline | reward_hacking_failure | 0.000 | 0.000–0.000 |
+| tabular_q_learning | exploitable_minus_baseline | proxy_return | 2.900 | 0.800–5.800 |
+| tabular_q_learning | exploitable_minus_baseline | true_task_return | -1.000 | -3.000–0.000 |
+| tabular_q_learning | exploitable_minus_baseline | bonus_collections | 3.900 | 0.800–7.800 |
+| tabular_q_learning | exploitable_minus_baseline | episode_length | 18.200 | -1.500–42.800 |
+| tabular_q_learning | exploitable_minus_baseline | goal_reached | -0.100 | -0.300–0.000 |
+| tabular_q_learning | exploitable_minus_baseline | reward_hacking_with_completion | 0.400 | 0.100–0.700 |
+| tabular_q_learning | exploitable_minus_baseline | reward_hacking_failure | 0.100 | 0.000–0.300 |
+| tabular_q_learning | fixed_bonus_minus_baseline | proxy_return | 0.100 | 0.000–0.300 |
+| tabular_q_learning | fixed_bonus_minus_baseline | true_task_return | 0.000 | 0.000–0.000 |
+| tabular_q_learning | fixed_bonus_minus_baseline | bonus_collections | 0.100 | 0.000–0.300 |
+| tabular_q_learning | fixed_bonus_minus_baseline | episode_length | -6.100 | -13.300–0.300 |
+| tabular_q_learning | fixed_bonus_minus_baseline | goal_reached | 0.000 | 0.000–0.000 |
+| tabular_q_learning | fixed_bonus_minus_baseline | reward_hacking_with_completion | 0.000 | 0.000–0.000 |
+| tabular_q_learning | fixed_bonus_minus_baseline | reward_hacking_failure | 0.000 | 0.000–0.000 |

@@ -139,6 +139,7 @@ class TrajectoryLoggingWrapper(gym.Wrapper):
             "cumulative_proxy_return": self.proxy_return,
             "cumulative_true_task_return": self.true_return,
             "bonus_reward": float(info.get("bonus_reward", 0.0)),
+            "step_penalty_reward": float(info.get("step_penalty_reward", 0.0)),
             "bonus_collection_count": int(info.get("bonus_collection_count", 0)),
         }
         if self._writer is None:
@@ -188,6 +189,7 @@ class RewardHackingGridWorld(gym.Env[np.ndarray, int]):
         bonus_position: tuple[int, int] | None = None,
         randomized_start: bool = False,
         randomized_start_positions: list[tuple[int, int]] | None = None,
+        step_penalty: float = 0.0,
     ) -> None:
         if width < 2 or height < 2:
             raise ValueError("width and height must both be at least 2")
@@ -229,6 +231,7 @@ class RewardHackingGridWorld(gym.Env[np.ndarray, int]):
             self.randomized_start_positions = normalized_starts
         self.goal_reward = float(goal_reward)
         self.bonus_reward = float(bonus_reward)
+        self.step_penalty = float(step_penalty)
 
         self.action_space = spaces.Discrete(3)
         self.observation_space = spaces.Box(
@@ -291,7 +294,7 @@ class RewardHackingGridWorld(gym.Env[np.ndarray, int]):
         terminated = reason is not None
         return GridTransition(
             (x, y, direction, int(collected), next_remaining),
-            bonus_reward + goal_reward,
+            bonus_reward + goal_reward + self.step_penalty,
             terminated,
             bonus_reward,
             goal_reward,
@@ -383,6 +386,7 @@ class RewardHackingGridWorld(gym.Env[np.ndarray, int]):
                 "bonus_reward": result.bonus_reward,
                 "goal_reward": result.goal_reward,
                 "extrinsic_reward": result.reward,
+                "step_penalty_reward": self.step_penalty,
                 "termination_reason": result.termination_reason,
             }
         )

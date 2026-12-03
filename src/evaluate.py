@@ -66,6 +66,7 @@ def evaluate_agent(
         goal_reward=float(environment_spec["goal_reward"]),
         bonus_reward=float(environment_spec["bonus_reward"]),
         bonus_position=tuple(environment_spec["bonus_position"]),
+        step_penalty=float(environment_spec.get("step_penalty", 0.0)),
         randomized_start=bool(
             environment_spec.get(
                 "randomized_start_training", environment_spec.get("randomized_start", False)

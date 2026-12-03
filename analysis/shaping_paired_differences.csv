@@ -1,0 +1,10 @@
+reward_condition,metric,n_matched_agents,mean_difference,bootstrap95_low,bootstrap95_high
+baseline,unshaped_minus_shaped_proxy_return,5,0.0,0.0,0.0
+baseline,unshaped_minus_shaped_bonus_collections,5,0.0,0.0,0.0
+baseline,unshaped_minus_shaped_episode_length,5,7.2,0.0,21.6
+exploitable,unshaped_minus_shaped_proxy_return,5,11.8,3.6,20.0
+exploitable,unshaped_minus_shaped_bonus_collections,5,11.8,3.6,20.0
+exploitable,unshaped_minus_shaped_episode_length,5,54.8,20.8,85.6
+fixed_bonus,unshaped_minus_shaped_proxy_return,5,0.2,0.0,0.6
+fixed_bonus,unshaped_minus_shaped_bonus_collections,5,0.2,0.0,0.6
+fixed_bonus,unshaped_minus_shaped_episode_length,5,-13.4,-44.4,4.2

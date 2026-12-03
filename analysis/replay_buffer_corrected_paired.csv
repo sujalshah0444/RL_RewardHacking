@@ -1,0 +1,4 @@
+metric,matched_seeds,mean_difference_200k_minus_10k,bootstrap95_low,bootstrap95_high
+proxy_return,5,8.2,0.8,15.6
+bonus_collections,5,8.2,0.8,15.6
+episode_length,5,10.8,-14.4,28.009999999999128

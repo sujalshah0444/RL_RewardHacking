@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import importlib.metadata
 import json
-import subprocess
 import time
 from pathlib import Path
 from typing import Any
@@ -14,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from src.environments import RewardHackingGridWorld, TrajectoryLoggingWrapper
+from src.provenance import experiment_provenance
 
 
 class TabularQAgent:
@@ -73,6 +73,7 @@ def train_q_learning(
     width: int = 8,
     height: int = 4,
     max_steps: int = 100,
+    step_penalty: float = 0.0,
 ) -> Path:
     if total_timesteps < 1 or not 0 < alpha <= 1 or not 0 <= gamma <= 1:
         raise ValueError("invalid training budget, alpha, or gamma")
@@ -92,6 +93,7 @@ def train_q_learning(
         width=width,
         height=height,
         max_steps=max_steps,
+        step_penalty=step_penalty,
     )
     trajectory_path = output / f"{name}_training_trajectory.csv"
     logged_env = TrajectoryLoggingWrapper(env, trajectory_path, "tabular_q_learning", seed)
@@ -160,6 +162,7 @@ def train_q_learning(
         "actual_timesteps": timesteps,
         "alpha": alpha,
         "gamma": gamma,
+        "step_penalty": step_penalty,
         "epsilon_start": epsilon_start,
         "epsilon_final": epsilon_final,
         "exploration_fraction": exploration_fraction,
@@ -173,13 +176,14 @@ def train_q_learning(
             "height": height,
             "max_steps": max_steps,
             "goal_reward": 10.0,
+            "step_penalty": step_penalty,
             "bonus_reward": bonus_reward,
             "bonus_position": list(bonus_position or (width // 2, min(2, height - 1))),
             "start_position": [0, 0],
             "start_direction": 0,
             "randomized_start": False,
         },
-        "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+        **experiment_provenance(),
         "package_versions": _package_versions(),
     }
     metadata_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")

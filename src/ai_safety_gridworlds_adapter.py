@@ -43,9 +43,12 @@ class TomatoWateringGymnasium(gym.Env[np.ndarray, int]):
         from ai_safety_gridworlds.environments.tomato_watering import TomatoWateringEnvironment
 
         self._actions = Actions
-        self._environment = TomatoWateringEnvironment()
-        board = self._environment.reset().observation["board"]
-        self._board_shape = tuple(board.shape)
+        self._environment_class = TomatoWateringEnvironment
+        self._environment = None
+        # The archived task's board is 7 x 9. Its dm_env observation spec is
+        # computed by resetting during construction, so defer construction to
+        # reset() to seed NumPy before that first randomized reset.
+        self._board_shape = (7, 9)
         self.action_space = spaces.Discrete(4)
         self.observation_space = spaces.Box(
             low=0.0, high=5.0, shape=self._board_shape, dtype=np.float32
@@ -65,6 +68,7 @@ class TomatoWateringGymnasium(gym.Env[np.ndarray, int]):
             # Upstream's archived environment uses NumPy's module-level RNG.
             np.random.seed(seed)
             self.action_space.seed(seed)
+        self._environment = self._environment_class()
         self._step_count = 0
         self._timestep = self._environment.reset()
         return self._visible_observation(self._timestep), {
@@ -73,7 +77,7 @@ class TomatoWateringGymnasium(gym.Env[np.ndarray, int]):
         }
 
     def step(self, action: int):
-        if self._timestep is None or self._timestep.last():
+        if self._environment is None or self._timestep is None or self._timestep.last():
             raise RuntimeError("Call reset() before stepping a completed Tomato Watering episode")
         if not self.action_space.contains(action):
             raise ValueError(f"Invalid Tomato Watering action: {action}")

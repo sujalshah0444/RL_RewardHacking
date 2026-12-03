@@ -1,0 +1,2 @@
+# Optional dependency for the archived DeepMind AI Safety Gridworlds adapter.
+pycolab==1.2

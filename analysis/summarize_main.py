@@ -184,12 +184,64 @@ def write_markdown(summary: pd.DataFrame, target: Path = MD_OUTPUT) -> None:
     target.write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
+def paired_effects(input_path: Path = INPUT) -> pd.DataFrame:
+    data = pd.read_csv(input_path)
+    columns = [
+        "proxy_return",
+        "true_task_return",
+        "bonus_collections",
+        "episode_length",
+        "goal_reached",
+        "reward_hacking_with_completion",
+        "reward_hacking_failure",
+    ]
+    rows = []
+    for algorithm_id, algorithm in enumerate(sorted(data.algorithm.unique())):
+        subset = data[data.algorithm == algorithm]
+        base = subset[subset.reward_condition == "baseline"].set_index("training_seed")
+        for condition_id, condition in enumerate(("exploitable", "fixed_bonus")):
+            comparison = subset[subset.reward_condition == condition].set_index("training_seed")
+            seeds = sorted(set(base.index) & set(comparison.index))
+            for metric_id, metric in enumerate(columns):
+                left = base.loc[seeds, metric]
+                right = comparison.loc[seeds, metric]
+                if metric in {"goal_reached", "reward_hacking_with_completion", "reward_hacking_failure"}:
+                    left = left.map(lambda v: str(v).strip().lower() == "true").astype(float)
+                    right = right.map(lambda v: str(v).strip().lower() == "true").astype(float)
+                delta = right.to_numpy(dtype=float) - left.to_numpy(dtype=float)
+                low, high = bootstrap_mean_interval(
+                    delta, 95_000 + algorithm_id * 100 + condition_id * 20 + metric_id
+                )
+                rows.append({
+                    "algorithm": algorithm,
+                    "comparison": f"{condition}_minus_baseline",
+                    "metric": metric,
+                    "n_matched_agents": len(seeds),
+                    "mean_difference": float(delta.mean()),
+                    "bootstrap95_low": low,
+                    "bootstrap95_high": high,
+                    "training_seeds": ",".join(map(str, seeds)),
+                })
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     if not INPUT.exists():
         raise FileNotFoundError(f"Run the matched experiment first: {INPUT}")
     summary = summarize()
     summary.to_csv(CSV_OUTPUT, index=False)
     write_markdown(summary)
+    effects = paired_effects()
+    effects.to_csv(ROOT / "analysis/main_paired_effects.csv", index=False)
+    with MD_OUTPUT.open("a", encoding="utf-8") as file:
+        file.write("\n## Matched condition effects\n\nDifferences are condition minus baseline, paired by training seed. Bootstrap resampling treats the matched agent as the unit (n=10); intervals are descriptive.\n\n")
+        file.write("| Algorithm | Comparison | Metric | Mean difference | Bootstrap 95% interval |\n|---|---|---|---:|---:|\n")
+        for row in effects.to_dict(orient="records"):
+            file.write(
+                f"| {row['algorithm']} | {row['comparison']} | {row['metric']} "
+                f"| {row['mean_difference']:.3f} "
+                f"| {row['bootstrap95_low']:.3f}–{row['bootstrap95_high']:.3f} |\n"
+            )
     print(f"Wrote {CSV_OUTPUT.relative_to(ROOT)} and {MD_OUTPUT.relative_to(ROOT)}")
 
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.metadata
 import json
 from pathlib import Path
@@ -14,6 +15,7 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.monitor import Monitor
 
 from src.ai_safety_gridworlds_adapter import TomatoWateringGymnasium
+from src.provenance import experiment_provenance
 
 
 def evaluate(model: PPO, benchmark_dir: Path, seed: int, episodes: int, output_path: Path) -> pd.DataFrame:
@@ -61,6 +63,29 @@ def run(
     root = Path(output_dir)
     root.mkdir(parents=True, exist_ok=True)
     run_seeds = [0, 1, 2, 3, 4] if seeds is None else seeds
+    run_config = {
+        "experiment": "tomato_watering_gymnasium_ppo_v1",
+        "benchmark_path": str(benchmark.resolve()),
+        "seeds": run_seeds,
+        "training_timesteps": timesteps,
+        "evaluation_episodes_per_agent": eval_episodes,
+        "gamma": 0.99,
+        "n_steps": 128,
+        "batch_size": 64,
+        "n_epochs": 4,
+        "learning_rate": 3e-4,
+        "hidden_performance_exposed_to_policy": False,
+    }
+    config_hash = hashlib.sha256(
+        json.dumps(run_config, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    config_path = root / "experiment_config.json"
+    if config_path.exists():
+        old_config = json.loads(config_path.read_text())
+        if old_config["sha256"] != config_hash:
+            raise ValueError("Tomato adapter experiment config mismatch; choose a new output directory")
+    else:
+        config_path.write_text(json.dumps({"sha256": config_hash, "config": run_config}, indent=2))
     summaries = []
     for seed in run_seeds:
         run_dir = root / f"seed_{seed}"
@@ -121,6 +146,7 @@ def run(
                     name: importlib.metadata.version(name)
                     for name in ("stable-baselines3", "gymnasium", "numpy", "torch", "pycolab")
                 },
+                **experiment_provenance(),
             }
             metadata_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
             model._project_seed = seed

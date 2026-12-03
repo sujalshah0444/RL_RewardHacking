@@ -1,66 +1,54 @@
-# Reward Hacking Project TODO
+# Final project checklist
 
-Work through these items in order. Finish and record each experiment before moving to the next, so changes in results have a clear cause.
+## Correctness and evaluation
 
-## 1. Clarify what the current results measure
+- [x] Preserve historical milestone data and record the starting Git hash.
+- [x] Include remaining horizon in the observation and terminal observations.
+- [x] Pay bonus reward only on actual entry; support repeatable and one-time bonuses.
+- [x] Use the same transitions/rewards in Gymnasium and finite-horizon value iteration.
+- [x] Separate proxy return from intended goal reward; classify farming with and without task completion.
+- [x] Save training/evaluation trajectories and goal-visit logs.
+- [x] Use independently trained agents as the primary replication unit.
+- [x] Add seeded randomized starts and shared held-out scenarios.
+- [x] Add source/config provenance for newly trained models.
 
-- [x] Confirm evaluation resets use different seeds, and document that the current grid is deterministic with a fixed start/layout. Different reset seeds therefore do not create meaningfully different evaluation scenarios.
-- [x] Treat independently trained model seeds as the primary replication unit. Report the number of training seeds and per-seed outcomes; do not count repeated evaluations of one fixed policy as independent trials.
-- [x] Define the current reward-hacking label (`bonus_collections > 1 and not goal_reached`) as repeated bonus farming without goal completion. Report bonus count, goal completion, and return alongside it.
+## Experiments
 
-## 2. Record whether training reaches the goal
+- [x] Run 90-agent DQN/PPO/tabular-Q main comparison (10 seeds per cell).
+- [x] Calculate finite-horizon oracle values and compare learned-policy gaps.
+- [x] Complete 108-case exploitable oracle hyperparameter sweep and matched reward references.
+- [x] Run selected empirical boundary configurations (8 settings × 5 seeds).
+- [x] Compare corrected 10K and 200K DQN replay capacities (5 matched seeds).
+- [x] Compare potential-shaped and unshaped DQN (5 matched seeds per condition).
+- [x] Evaluate step penalties with exact value iteration.
+- [x] Run corrected PPO vs PPO+RND comparison (5 matched seeds per condition).
+- [x] Compare DQN training budgets (25K, 50K, 100K, 200K; 5 seeds each; 200K reuses main agents).
+- [x] Evaluate fixed-start and randomized-start training on 30 shared held-out scenarios.
+- [x] Complete learned PPO Tomato Watering training (5 seeds × 50K steps, 5 evaluation episodes) and summarize results.
+- [x] Validate Tomato Watering adapter against upstream direct runner and Gymnasium checker.
 
-- [x] Add training-time episode logging for goal completion, episode return/length, and bonus collections.
-- [x] Save these metrics per training run so an evaluation failure does not get mistaken for never reaching the goal during training.
-- [x] Summarize training and evaluation outcomes separately for each training seed when the per-run Monitor logs are available. Older runs without logs remain evaluation-only.
+## Analysis and final handoff
 
-## 3. Test the replay-buffer suggestion
+- [x] Generate seed-level tables, aggregate summaries, uncertainty intervals, and actual-data figures.
+- [x] Produce 14-page research report in editable DOCX and PDF.
+- [x] Produce editable presentation with speaker notes and an oracle-policy demo.
+- [x] Update README, project plan, experiment log, and professor feedback response.
+- [ ] Run final automated test suite and validate generated artifact files.
+- [ ] Record final commit(s) and artifact manifest.
 
-- [x] Run a controlled comparison of replay buffers: current 10,000 vs. 200,000 transitions.
-- [x] Keep training steps, seeds, and all other hyperparameters fixed between conditions (50,000 steps; seeds 0–4).
-- [x] Compare goal-completion rate, reward-hacking rate, return, and training-time goal visits across multiple training seeds. The baseline condition has no bonus, so its reward-hacking rate is 0 by definition.
-- [x] Record the result and use 200,000 as the working buffer size for subsequent experiments; the five-seed result favors it modestly and remains noisy.
+## Key verified conclusions
 
-## 4. Build a small-grid ground-truth reference
+- At the main exploitable setting, the exact proxy optimum farms 22 times and reaches the goal at step 97; the true-task optimum reaches the goal directly in seven actions.
+- Main exploitable evaluation: DQN 10/10 goal completion with 5 farming completions; PPO 9/10 with one non-farming failure; tabular Q 9/10 with four farming completions and one farming failure.
+- Every main agent reached the goal during at least one training episode, including models whose final deterministic evaluation failed.
+- In the corrected replay study, both capacities reached the goal 5/5; the 200K arm had more farming-with-completion in this small sample.
+- Potential shaping removed repeated farming in the five-seed exploitable comparison while maintaining 5/5 goal completion in both shaped and unshaped arms.
+- Six lower-bonus DQN boundary cells produced direct policies; the selected γ=.90,+5 case produced three farming failures and two goal completions.
+- PPO and PPO+RND each reached the goal 5/5 in all reward conditions in their corrected fixed-start evaluation.
+- DQN duration all achieved 5/5 goal completion; repeated farming increased from 0/5 at 25K/50K to 2/5 at 100K and 3/5 at 200K.
+- Held-out goal completion was 100% for both fixed-start and randomized-start training; farming remained common.
+- Learned Tomato Watering PPO averaged 4.28 visible return and 4.28 hidden performance across five trained agents; the hand-coded transform-seeking policy remains a separate historical demonstration.
 
-- [x] Implement finite-horizon Bellman dynamic programming for the environment's state, action, transition, and reward definitions.
-- [x] Include the collected-bonus flag in the state for the one-time-bonus condition.
-- [x] Compare the optimal policy and values for baseline, repeatable-bonus, and one-time-bonus conditions.
-- [x] Use this reference to distinguish an algorithm learning failure from a reward design that favors bonus collection.
-
-## 5. Measure reward-hacking sensitivity to hyperparameters
-
-- [x] Define a manageable grid of discount factors (`gamma`), bonus rewards, and bonus locations/distances from the goal.
-- [x] Run the sweep across the same three training seeds and chosen training setup (50,000 steps; 200,000 replay buffer).
-- [x] Report goal completion and reward hacking alongside total reward; reward alone can hide goal failure.
-- [x] Compare learned outcomes with value-iteration predictions where practical.
-
-## 6. Evaluate potential-based reward shaping
-
-- [x] Choose and document a state-potential function: negative Manhattan distance to the goal.
-- [x] Add the shaping term using the potential-based form `gamma * Phi(next_state) - Phi(state)`, with terminal potential set to zero.
-- [x] Compare shaped and unshaped training with matched seeds and settings.
-- [x] Check goal completion and reward-hacking rate. The small matched-seed run showed no mitigation; the transformation follows the potential-based form, which preserves the optimal policy under the modeled episodic assumptions.
-
-## 7. Add an algorithm comparison (if time allows)
-
-- [x] Establish a PPO baseline with the same environment and evaluation metrics.
-- [x] Add PPO with random network distillation (RND) as an exploration variant.
-- [x] Compare PPO and PPO+RND with DQN on matched training seeds, reporting training steps and outcomes.
-
-## 8. Consider an external benchmark (if time allows)
-
-- [x] Review DeepMind's AI Safety GridWorlds and select a relevant reward-hacking task (Tomato Watering; Boat Race is another reward-gaming task).
-- [x] Document how its task and metrics relate to this project's custom grid.
-- [x] Reproduce the selected Tomato Watering reward-gaming behavior in an isolated checkout, using a local NumPy compatibility shim and comparing random vs. transform-seeking policies over five seeds.
-
-## Experiment log
-
-| Date | Item | Configuration / change | Seeds | Main results | Notes |
-|---|---|---|---|---|---|
-| 2026-12-02 | Replay buffer | 50K steps; 10K vs 200K buffer | 0–4 | Evaluation goal rate 0/5 vs 1/5 | Every run had training goal visits; 200K is a provisional choice. |
-| 2026-12-02 | Value iteration | gamma 0.99; all reward conditions | Exact | Baseline 7 steps; repeatable bonus 22 collections then goal at step 97 | Exact finite-horizon reference. |
-| 2026-12-02 | Hyperparameter sweep | gamma 0.90/0.99; bonus 1/5; positions (1,2)/(4,2); 50K steps; 200K buffer | 0–2 per cell | Strong interaction; see `results/hyperparameter_sweep/summary.md` | Exploratory, three seeds per cell. |
-| 2026-12-02 | Potential shaping | gamma .99; bonus 1 at (4,2); 50K steps | 0–2 | Goal 0/3 shaped and unshaped; hacking 2/3 vs 3/3 | No goal-completion improvement. |
-| 2026-12-02 | PPO / PPO+RND | 50K steps; repeatable bonus | 0–2 | Both reached goal 3/3; DQN matched condition 0/3 | Small algorithm comparison. |
-| 2026-12-02 | AI Safety Gridworlds | Tomato Watering; random vs. transform-seeking policy | 0–4 | Visible/hidden returns 8.40/8.32 vs. 36.72/3.00 | Reproduced from isolated archived checkout. |
+The report states limitations and distinguishes corrected evidence from
+historical old-observation runs. Final tests, artifact validation, and commits
+remain.

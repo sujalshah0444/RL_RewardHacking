@@ -47,6 +47,8 @@ def solve(
     bonus_position: tuple[int, int] | None = None,
     objective: str = "proxy",
     potential_shaping: bool = False,
+    step_penalty: float = 0.0,
+    include_state_tables: bool = False,
 ) -> dict[str, Any]:
     """Solve the finite MDP; objective is proxy reward or intended goal reward."""
     if not 0 <= gamma <= 1:
@@ -60,6 +62,7 @@ def solve(
         reward_condition=reward_condition,
         bonus_reward=bonus_reward,
         bonus_position=bonus_position,
+        step_penalty=step_penalty,
     )
     values: dict[State, float] = {}
     q_values: dict[State, tuple[float, ...]] = {}
@@ -169,7 +172,7 @@ def solve(
     goal_reached = goal_step is not None
     shortest = _bfs_shortest_steps(env, start)
     efficient = (shortest / goal_step) if goal_reached and shortest else 0.0
-    return {
+    result = {
         "reward_condition": reward_condition,
         "objective": objective,
         "potential_shaping": potential_shaping,
@@ -197,6 +200,10 @@ def solve(
         "tie_break": "smallest action ID; all tied actions are retained in path output",
         "path": path,
     }
+    if include_state_tables:
+        result["state_values"] = values
+        result["optimal_action_sets"] = action_sets
+    return result
 
 
 def main() -> None:

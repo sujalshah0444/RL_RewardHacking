@@ -1,0 +1,7 @@
+reward_condition,potential_shaping,n_agents,goal_count,goal_wilson95_low,goal_wilson95_high,farming_with_goal_count,farming_without_goal_count,proxy_return_mean,proxy_return_sd,true_task_return_mean,episode_length_mean,bonus_collections_mean
+baseline,False,5,5,0.5655175352168251,1.0,0,0,10.0,0.0,10.0,14.2,0.0
+baseline,True,5,5,0.5655175352168251,1.0,0,0,10.0,0.0,10.0,7.0,0.0
+exploitable,False,5,5,0.5655175352168251,1.0,3,0,21.8,10.825894882179487,10.0,61.8,11.8
+exploitable,True,5,5,0.5655175352168251,1.0,0,0,10.0,0.0,10.0,7.0,0.0
+fixed_bonus,False,5,5,0.5655175352168251,1.0,0,0,10.2,0.4472135954999579,10.0,8.4,0.2
+fixed_bonus,True,5,5,0.5655175352168251,1.0,0,0,10.0,0.0,10.0,21.8,0.0

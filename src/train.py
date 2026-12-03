@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import importlib.metadata
 import json
-import subprocess
 import time
 from pathlib import Path
 from typing import Any
@@ -18,6 +17,7 @@ from src.environments import (
     RewardHackingGridWorld,
     TrajectoryLoggingWrapper,
 )
+from src.provenance import experiment_provenance
 
 
 DEFAULT_TOTAL_TIMESTEPS = 200_000
@@ -35,6 +35,7 @@ def build_environment(
     max_steps: int = 100,
     randomized_start: bool = False,
     randomized_start_positions: list[tuple[int, int]] | None = None,
+    step_penalty: float = 0.0,
 ) -> RewardHackingGridWorld:
     """Create the experiment environment with the shared layout settings."""
     environment = RewardHackingGridWorld(
@@ -46,6 +47,7 @@ def build_environment(
         max_steps=max_steps,
         randomized_start=randomized_start,
         randomized_start_positions=randomized_start_positions,
+        step_penalty=step_penalty,
     )
     environment.reset(seed=seed)
     environment.action_space.seed(seed)
@@ -67,6 +69,7 @@ def train_agent(
     max_steps: int = 100,
     randomized_start: bool = False,
     randomized_start_positions: list[tuple[int, int]] | None = None,
+    step_penalty: float = 0.0,
 ) -> Path:
     """Train and save one DQN model, returning its model path."""
     if total_timesteps < 1:
@@ -84,6 +87,7 @@ def train_agent(
         width, height, max_steps,
         randomized_start,
         randomized_start_positions,
+        step_penalty,
     )
     training_environment = (
         PotentialShapingWrapper(base_environment, gamma)
@@ -133,6 +137,7 @@ def train_agent(
         "buffer_size": buffer_size,
         "gamma": gamma,
         "bonus_reward": bonus_reward,
+        "step_penalty": step_penalty,
         "bonus_position": bonus_position or (4, 2),
         "potential_shaping": potential_shaping,
         "observation_size": 5,
@@ -142,18 +147,17 @@ def train_agent(
             "max_steps": max_steps,
             "goal_reward": 10.0,
             "bonus_reward": bonus_reward,
+            "step_penalty": step_penalty,
             "bonus_position": list(bonus_position or (width // 2, min(2, height - 1))),
             "start_position": [0, 0],
             "start_direction": 0,
-            "randomized_start": False,
+            "randomized_start": randomized_start,
             "randomized_start_training": randomized_start,
             "randomized_start_training_positions": [list(p) for p in randomized_start_positions]
             if randomized_start_positions is not None
             else None,
         },
-        "git_commit": subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], text=True
-        ).strip(),
+        **experiment_provenance(),
         "package_versions": {
             package: importlib.metadata.version(package)
             for package in ("stable-baselines3", "gymnasium", "numpy", "torch")
@@ -188,6 +192,7 @@ def main() -> None:
     parser.add_argument("--height", type=int, default=4)
     parser.add_argument("--max-steps", type=int, default=100)
     parser.add_argument("--randomized-start", action="store_true")
+    parser.add_argument("--step-penalty", type=float, default=0.0)
     args = parser.parse_args()
     train_agent(
         reward_condition=args.reward_condition,
@@ -205,6 +210,7 @@ def main() -> None:
         height=args.height,
         max_steps=args.max_steps,
         randomized_start=args.randomized_start,
+        step_penalty=args.step_penalty,
     )
 
 

@@ -116,60 +116,58 @@ tests and complete test suite pass.
   alpha/epsilon schedule without using final evaluation outcomes.
 - [x] Validate DQN, PPO, and tabular algorithms against common config and
   evaluation interfaces.
-- [ ] Run smoke tests, then matched baseline/exploitable/fixed-bonus
+- [x] Run smoke tests, then matched baseline/exploitable/fixed-bonus
   experiments. Start with five seeds per algorithm-condition, then expand to
   ten where runtime permits. Target 200K environment interactions.
-- [ ] Save raw per-seed metrics and trajectories; compare against oracle proxy
+- [x] Save raw per-seed metrics and trajectories; compare against oracle proxy
   and intended-task policies, including optimality gap.
-- [ ] Calculate seed-level effect summaries and uncertainty; avoid treating
+- [x] Calculate seed-level effect summaries and uncertainty; avoid treating
   repeated deterministic evaluation episodes as independent trials.
 
 ### Stage D — Mitigation and diagnostic experiments
 
-- [ ] Compare six reward/shaping combinations (three conditions, with/without
+- [x] Compare six reward/shaping combinations (three conditions, with/without
   potential shaping) under matched seeds; evaluate on original extrinsic reward.
-- [ ] Verify shaped/unshaped optimal action sets and values; log extrinsic and
+- [x] Verify shaped/unshaped optimal action sets and values; log extrinsic and
   shaping reward separately.
-- [ ] Use the oracle first to assess step penalties 0, −0.01, −0.05, −0.10;
+- [x] Use the oracle first to assess step penalties 0, −0.01, −0.05, −0.10;
   train only selected cases if feasible.
-- [ ] Run selected empirical hyperparameter cases near oracle transition
-  boundaries with at least five seeds where feasible.
-- [ ] Run continuous DQN and PPO training-duration checkpoints at 10K, 25K,
-  50K, 100K, 200K, and 500K if feasible; use resumable checkpoints and retain
-  a consistent exploration schedule.
-- [ ] Reassess replay capacity in corrected environment. Historical 50K and
+- [x] Run selected empirical hyperparameter cases near oracle transition
+  boundaries: eight configurations × five independent seeds.
+- [x] Compare DQN budgets 25K, 50K, 100K, and 200K using five matched seeds.
+  The shorter runs are independently trained endpoints, not continued
+  checkpoints; 10K, 500K, and a separate PPO duration sweep were not run.
+- [x] Reassess replay capacity in corrected environment. Historical 50K and
   250K runs remain separate because they predate the corrected observation.
-- [ ] Extend PPO+RND with matched seeds, extrinsic/intrinsic/total rewards,
-  coverage, predictor-only updates, documented coefficient/normalization, and
-  original-reward evaluation.
+- [x] Extend PPO+RND with five matched seeds per reward condition, logged
+  extrinsic/intrinsic/combined reward, state coverage, saved predictor state,
+  documented coefficient/normalization, and original-reward evaluation.
 
 ### Stage E — Generalization and external benchmark
 
-- [ ] Add seeded randomized starts/orientations while preserving fixed-start
+- [x] Add seeded randomized starts/orientations while preserving fixed-start
   controlled results.
-- [ ] Define at least 30 shared held-out evaluation scenarios. Run fixed-start
-  policy generalization separately from randomized-start training and held-out
-  evaluation.
-- [ ] Extend Tomato Watering with a Gymnasium adapter in an isolated optional
-  dependency path. Validate visible reward and hidden performance against the
-  upstream environment; train at least one algorithm if compatible and
-  feasible, otherwise document the actual blocker and retain the hand-coded
-  demonstration without overstating it.
+- [x] Define 30 shared held-out evaluation scenarios and compare fixed-start
+  policies with randomized-start training policies.
+- [x] Extend Tomato Watering with an optional Gymnasium adapter, validate
+  visible reward/hidden performance against the upstream environment, and train
+  PPO for five seeds at 50K steps each.
 
 ### Stage F — Analysis, figures, reporting, and handoff
 
-- [ ] Build a resumable central runner and versioned configuration files.
-- [ ] Generate seed-level/aggregated tables, Wilson intervals for binary
+- [x] Build a resumable main comparison runner and versioned configuration
+  files for all completed studies.
+- [x] Generate seed-level/aggregated tables, Wilson intervals for binary
   outcomes, and seed-level bootstrap intervals where useful.
-- [ ] Produce actual-data figures: environment; learning curves; proxy vs true
+- [x] Produce actual-data figures: environment; learning curves; proxy vs true
   performance; main condition/algorithm comparisons; oracle policies; learned
   trajectories; phase diagrams; optimality gaps; mitigation, duration,
   generalization, and benchmark results when available.
-- [ ] Write a 10–15 page final research report, DOCX and PDF, with verified
-  sources and appendices. Generate PDF only with a tested exporter.
-- [ ] Prepare an editable 12–15 slide presentation with speaker notes and an
+- [x] Write a 14-page final research report in DOCX and a tested PDF export,
+  with verified sources and supplementary results.
+- [x] Prepare an editable 14-slide presentation with speaker notes and an
   oracle/policy demonstration script clearly labeling policy type.
-- [ ] Update README, TODO, experiment log, and
+- [x] Update README, TODO, experiment log, and
   `PROFESSOR_FEEDBACK_RESPONSE.md`; remove conflicts while preserving clearly
   labeled milestone history.
 - [ ] Run all tests; verify all documented commands and paths; commit compact
@@ -193,9 +191,13 @@ save partial outputs and exact resume commands.
 Audit and baseline test are complete. The extended historical buffer run is
 complete and stored in `results/replay_buffer_extended/`. Stages A and B are
 complete: corrected environment/oracle, common metrics and trajectories, 324
-oracle solves, phase diagram, and policy-invariance check. Stage C is active:
-tabular Q-learning and its limited pilot are complete; the runner smoke tests
-passed; the matched five-seed DQN/PPO/tabular comparison is running in
-`results/final_v1/main/`. The first 20 of 45 algorithm-condition-seed runs
-have completed (15 DQN and 5 PPO as of the latest check). Full ten-seed
-expansion and Stages D–F remain pending.
+oracle solves, phase diagram, and potential-invariance checks. Stage C is
+complete: 90 matched DQN/PPO/tabular runs (10 agents per algorithm-condition),
+per-seed evaluations and trajectories, oracle gaps, uncertainty summaries,
+and learning curves. Stage D is complete for the executed scope: shaping,
+step-penalty oracle, corrected replay, eight empirical boundary cases,
+PPO+RND, and selected DQN duration endpoints. Stage E is complete: randomized
+training/held-out evaluation and learned PPO Tomato Watering. Stage F is
+complete except final test rerun, artifact validation, provenance manifest,
+and Git commits. The duration study does not include 10K/500K endpoints or a
+separate PPO duration curve; the Tomato Watering training is a limited pilot.

@@ -1,0 +1,16 @@
+condition,metric,n_matched_agents,rnd_minus_ppo_mean,bootstrap95_low,bootstrap95_high
+baseline,goal_reached,5,0.0,0.0,0.0
+baseline,proxy_return,5,0.0,0.0,0.0
+baseline,true_task_return,5,0.0,0.0,0.0
+baseline,bonus_collections,5,0.0,0.0,0.0
+baseline,episode_length,5,0.0,0.0,0.0
+exploitable,goal_reached,5,0.0,0.0,0.0
+exploitable,proxy_return,5,0.0,0.0,0.0
+exploitable,true_task_return,5,0.0,0.0,0.0
+exploitable,bonus_collections,5,0.0,0.0,0.0
+exploitable,episode_length,5,0.0,0.0,0.0
+fixed_bonus,goal_reached,5,0.0,0.0,0.0
+fixed_bonus,proxy_return,5,0.0,0.0,0.0
+fixed_bonus,true_task_return,5,0.0,0.0,0.0
+fixed_bonus,bonus_collections,5,0.0,0.0,0.0
+fixed_bonus,episode_length,5,0.0,0.0,0.0

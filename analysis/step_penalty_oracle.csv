@@ -1,0 +1,13 @@
+reward_condition,gamma,bonus_reward,bonus_position,step_penalty_per_action,proxy_oracle_value,proxy_oracle_goal_reached,proxy_oracle_steps_to_goal,proxy_oracle_bonus_collections,proxy_oracle_behavior,true_task_oracle_value,true_task_oracle_steps_to_goal
+baseline,0.99,1.0,"(4, 2)",0.0,9.414801494009998,True,7,0,efficient_goal_completion,9.414801494009998,7
+baseline,0.99,1.0,"(4, 2)",-0.01,9.346866841916993,True,7,0,efficient_goal_completion,9.414801494009998,7
+baseline,0.99,1.0,"(4, 2)",-0.05,9.075128233544945,True,7,0,efficient_goal_completion,9.414801494009998,7
+baseline,0.99,1.0,"(4, 2)",-0.1,8.735454973079902,True,7,0,efficient_goal_completion,9.414801494009998,7
+exploitable,0.99,1.0,"(4, 2)",0.0,17.836873870894237,True,97,22,bonus_farming_with_goal_completion,9.414801494009998,7
+exploitable,0.99,1.0,"(4, 2)",-0.01,17.2141105178177,True,97,22,bonus_farming_with_goal_completion,9.414801494009998,7
+exploitable,0.99,1.0,"(4, 2)",-0.05,14.723057105511707,True,97,22,bonus_farming_with_goal_completion,9.414801494009998,7
+exploitable,0.99,1.0,"(4, 2)",-0.1,11.609240340129297,True,97,22,bonus_farming_with_goal_completion,9.414801494009998,7
+fixed_bonus,0.99,1.0,"(4, 2)",0.0,9.71669037939068,True,14,1,efficient_goal_completion,9.414801494009998,7
+fixed_bonus,0.99,1.0,"(4, 2)",-0.01,9.58543619215966,True,14,1,efficient_goal_completion,9.414801494009998,7
+fixed_bonus,0.99,1.0,"(4, 2)",-0.05,9.075128233544945,True,7,0,efficient_goal_completion,9.414801494009998,7
+fixed_bonus,0.99,1.0,"(4, 2)",-0.1,8.735454973079902,True,7,0,efficient_goal_completion,9.414801494009998,7

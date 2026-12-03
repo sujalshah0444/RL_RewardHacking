@@ -201,6 +201,17 @@ def test_randomized_start_is_seeded_and_supports_held_out_start_cells() -> None:
     assert held_out_info["start_position"] == (3, 1)
 
 
+def test_step_penalty_is_part_of_proxy_reward_but_goal_reward_stays_separate() -> None:
+    env = RewardHackingGridWorld(step_penalty=-0.1)
+    env.reset(seed=0)
+    _, reward, terminated, truncated, info = env.step(env.TURN_LEFT)
+    assert reward == pytest.approx(-0.1)
+    assert info["extrinsic_reward"] == pytest.approx(-0.1)
+    assert info["step_penalty_reward"] == pytest.approx(-0.1)
+    assert info["goal_reward"] == 0.0
+    assert not terminated and not truncated
+
+
 def test_ansi_render_contains_grid_objects() -> None:
     env = RewardHackingGridWorld(render_mode="ansi")
     env.reset()
