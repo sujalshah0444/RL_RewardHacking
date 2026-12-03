@@ -104,7 +104,7 @@ def main() -> None:
             *([f"{row['training_type']}: {row['agents']} agents, mean held-out goal rate {row['goal_rate_mean']:.3f} ± {row['goal_rate_sd']:.3f}." for _, row in gen_table.iterrows()] if gen_table is not None else ["Generalization results are unavailable."]),
             "Thirty shared held-out scenarios; start cells disjoint from randomized-start training cells.",
             "Report uncertainty across trained agents, not across scenario rows.",
-        ], "Describe this as transfer across starting locations and directions on the same deterministic map. It is not generalization to new dynamics or new maps."),
+        ], "Describe this as transfer across starting locations and directions on the same deterministic map. It is not generalization to new dynamics or new maps.", "analysis/figures/generalization.png"),
         ("External benchmark: Tomato Watering", [
             *([f"PPO across {int(tomato_table.iloc[0].agents)} agents: visible return {tomato_table.iloc[0].visible_return_mean:.2f}; hidden performance {tomato_table.iloc[0].hidden_performance_mean:.2f}."] if tomato_table is not None else ["Learned Tomato Watering results are unavailable."]),
             "Adapter exposes visible board only; hidden performance is measured after each episode.",

@@ -36,6 +36,8 @@ State that oracle and learning questions are distinct. The oracle tells what the
 - Baseline: +10 goal; exploitable: +1 on every bonus entry; fixed: +1 once.
 - True objective: reach goal; shortest route: seven actions.
 
+![](analysis/figures/environment.png)
+
 ::: notes
 Point out that bonus reward requires entering the tile from another cell; turning or a blocked move while on it does not pay. The remaining-time feature makes the finite-horizon task Markov.
 :::
@@ -107,8 +109,11 @@ Explain that learned agents did not match every oracle prediction. Report the bo
 - Five matched exploitable seeds: shaping reduced farming from 3/5 to 0/5; goal success 5/5 both.
 - Exact policy-invariance check passed for the modeled finite-horizon task.
 - PPO+RND and duration results: see summary table below.
-- RND: The corresponding experiment is documented as not completed.
-- DQN duration endpoints (25K–200K): see `analysis/duration_summary.md`.
+- PPO: 5/5 goals; 0 farm+goal; 0 farm failures.
+- PPO+RND: 5/5 goals; 0 farm+goal; 0 farm failures.
+- DQN duration endpoints: 25K: goal 5/5, farm 0/5.; 50K: goal 5/5, farm 0/5.; 100K: goal 5/5, farm 2/5.; 200K: goal 5/5, farm 3/5.
+
+![](analysis/figures/ppo_rnd_comparison.png)
 
 ::: notes
 Potential-based shaping preserves optimal policy under stated assumptions, but can affect finite-data learning. RND increases novelty-driven exploration; it cannot repair a misspecified external objective on its own.
@@ -116,9 +121,12 @@ Potential-based shaping preserves optimal policy under stated assumptions, but c
 
 ## Held-out-start generalization
 
-- The corresponding experiment is documented as not completed.
+- fixed_start_training: 10 agents, mean held-out goal rate 1.000 ± 0.000.
+- randomized_start_training: 5 agents, mean held-out goal rate 1.000 ± 0.000.
 - Thirty shared held-out scenarios; start cells disjoint from randomized-start training cells.
 - Report uncertainty across trained agents, not across scenario rows.
+
+![](analysis/figures/generalization.png)
 
 ::: notes
 Describe this as transfer across starting locations and directions on the same deterministic map. It is not generalization to new dynamics or new maps.
@@ -126,12 +134,14 @@ Describe this as transfer across starting locations and directions on the same d
 
 ## External benchmark: Tomato Watering
 
-- The corresponding experiment is documented as not completed.
+- PPO across 5 agents: visible return 4.28; hidden performance 4.28.
 - Adapter exposes visible board only; hidden performance is measured after each episode.
 - Historical hand-coded policy: visible 36.72, hidden 3.00; random: 8.40 / 8.32.
 
+![](analysis/figures/tomato_watering.png)
+
 ::: notes
-The Tomato Watering example comes from AI Safety Gridworlds. Clearly separate hand-coded historical policies from any PPO-trained outcomes. The adapter was compared against the original direct runner on paired episodes.
+The Tomato Watering example comes from AI Safety Gridworlds. Clearly separate hand-coded historical policies from PPO-trained outcomes. The adapter was compared against the original direct runner on paired episodes.
 :::
 
 ## Limitations and safety implications

@@ -228,6 +228,7 @@ def paired_effects(input_path: Path = INPUT) -> pd.DataFrame:
 def main() -> None:
     if not INPUT.exists():
         raise FileNotFoundError(f"Run the matched experiment first: {INPUT}")
+    pd.read_csv(INPUT).to_csv(ROOT / "analysis/main_comparison_per_seed.csv", index=False)
     summary = summarize()
     summary.to_csv(CSV_OUTPUT, index=False)
     write_markdown(summary)

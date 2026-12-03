@@ -6,6 +6,12 @@ observation and are kept separate. Training seeds are the independent unit;
 the fixed-start deterministic evaluation of a trained model is one outcome per
 agent unless a study explicitly defines held-out start scenarios.
 
+Across the completed corrected studies, 205 distinct model/policy runs were
+trained: 90 main-study agents plus 115 auxiliary agents (30 shaping, 5 new
+10K-buffer agents, 40 boundary cases, 15 PPO+RND agents, 15 shorter-duration
+agents, 5 randomized-start agents, and 5 Tomato Watering agents). Matched
+comparisons reuse main-study models where the configuration is identical.
+
 ## Historical milestone evidence
 
 | Study | Configuration | Result | Interpretation |
@@ -42,15 +48,15 @@ The following rows are updated by the final project build after execution.
 
 | Study | Configuration | Result |
 |---|---|---|
-| PPO+RND | PPO and PPO+RND; 5 matched seeds per reward condition; 200K steps | See `analysis/ppo_rnd_summary.md`. |
-| DQN duration | 25K, 50K, 100K, 200K endpoints; 5 matched seeds; exploitable condition | See `analysis/duration_summary.md`. The 200K endpoints reuse main-study agents; shorter endpoints are independently trained. |
-| Randomized starts | Fixed-start and randomized-start DQN; shared 30 held-out starts | See `analysis/generalization_summary.md`. |
-| Tomato Watering PPO | 5 seeds; 50K steps/agent; 5 eval episodes/agent | See `analysis/tomato_adapter_summary.md`; hidden score is post-episode only. |
+| PPO+RND | PPO and PPO+RND; 5 matched seeds per reward condition; 200K steps; coefficient .1; no reward normalization | Both PPO and PPO+RND reached the goal 5/5 in all three conditions, with zero repeated farming in these fixed-start evaluations. See `analysis/ppo_rnd_summary.md`; intrinsic/extrinsic components and state coverage are logged. |
+| DQN duration | 25K, 50K, 100K, 200K endpoints; 5 matched seeds; exploitable condition | Goal completion 5/5 at every budget; farming+goal 0/5, 0/5, 2/5, and 3/5; mean proxy return 10.0, 10.0, 13.2, and 21.8. The 200K endpoints reuse main-study agents; shorter endpoints are independently trained. |
+| Randomized starts | 10 fixed-start-trained and 5 randomized-start-trained DQNs; same 30 held-out scenarios per agent | Both training schemes had mean goal rate 1.00. Farming+goal scenario rates were .50 and .60; random starts did not reduce farming. See `analysis/generalization_summary.md`. |
+| Tomato Watering PPO | 5 seeds; 50K steps/agent; 5 evaluation episodes/agent | Mean visible return 4.28 and hidden performance 4.28 (between-agent SD .86 for both). The learned policy did not reproduce the large hand-coded transform-seeking score gap. Hidden score is post-episode only. |
 
 ## Verification
 
 - Initial baseline: 18 tests passed.
-- Corrected implementation before final extended studies: 35 tests passed; final rerun is recorded below.
+- Final corrected implementation: `PYTHONPYCACHEPREFIX=/tmp/rl_pycache MPLCONFIGDIR=/tmp/rl_mpl_cache MPLBACKEND=Agg .venv/bin/python -m pytest -q` — **35 passed** (4.10 s; dependency deprecation warnings only).
 - Adapter was checked against the direct upstream demonstration on 10 paired episodes, and `gymnasium.utils.env_checker.check_env` passed.
-- Final test command/result: to be filled after final test run.
+- DOCX/PDF/PPTX validated: DOCX opens as OOXML, PDF reports 14 pages, PPTX ZIP integrity passes and contains 14 speaker-note parts.
 - Final Git commit: to be recorded after artifact review and commit.

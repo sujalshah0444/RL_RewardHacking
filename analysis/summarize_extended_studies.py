@@ -23,6 +23,9 @@ def generalization() -> None:
         return
     agents = pd.read_csv(source)
     agents.to_csv(ROOT / "analysis/generalization_per_agent.csv", index=False)
+    scenarios_path = folder / "per_scenario_results.csv"
+    if scenarios_path.exists():
+        pd.read_csv(scenarios_path).to_csv(ROOT / "analysis/generalization_per_scenario.csv", index=False)
     summary = agents.groupby("training_type").agg(
         agents=("training_seed", "count"),
         goal_rate_mean=("goal_rate", "mean"),
@@ -51,7 +54,7 @@ def generalization() -> None:
     names = list(agents.training_type.unique())
     values = [agents.loc[agents.training_type == name, "goal_rate"].to_numpy() for name in names]
     fig, ax = plt.subplots(figsize=(6.4, 4), constrained_layout=True)
-    ax.boxplot(values, labels=[name.replace("_", "\n") for name in names], showmeans=True)
+    ax.boxplot(values, tick_labels=[name.replace("_", "\n") for name in names], showmeans=True)
     for i, data in enumerate(values, 1):
         ax.scatter(np.random.default_rng(100 + i).normal(i, .035, len(data)), data, s=30, alpha=.8)
     ax.set_ylim(-.05, 1.05)
@@ -70,6 +73,10 @@ def tomato() -> None:
         return
     data = pd.read_csv(source)
     data.to_csv(ROOT / "analysis/tomato_adapter_per_seed.csv", index=False)
+    episode_files = sorted(folder.glob("seed_*/evaluation.csv"))
+    if episode_files:
+        episodes = pd.concat([pd.read_csv(path) for path in episode_files], ignore_index=True)
+        episodes.to_csv(ROOT / "analysis/tomato_adapter_eval_episodes.csv", index=False)
     group = {
         "agents": int(data.training_seed.count()),
         "visible_return_mean": float(data.visible_return_mean.mean()),

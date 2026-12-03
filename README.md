@@ -43,6 +43,11 @@ each, γ=.99, and a 200K replay buffer for DQN. Evaluation uses one deterministi
 fixed-start rollout per trained model. Repeated rollouts of one fixed policy
 are not independent replications; trained seeds are the primary unit.
 
+Including the auxiliary shaping, replay, hyperparameter, RND, duration,
+generalization, and Tomato Watering studies, the corrected project trained 205
+distinct agents/policies. Matched arms reuse main-study policies when all
+settings match.
+
 Metrics separate proxy and true-task returns and include goal completion,
 bonus counts, repeated farming with/without completion, steps, path efficiency,
 unique physical states, termination reason, and per-step trajectories. Binary
@@ -100,6 +105,12 @@ systems without further study.
 ![Hyperparameter boundary cases](analysis/figures/hyperparameter_boundary.png)
 
 ![Illustrative learned and oracle trajectories](analysis/figures/learned_trajectory_examples.png)
+
+![Potential shaping outcome](analysis/figures/shaping_comparison.png)
+
+![PPO and PPO+RND comparison](analysis/figures/ppo_rnd_comparison.png)
+
+![Tomato Watering visible reward and hidden performance](analysis/figures/tomato_watering.png)
 
 ## Setup
 
@@ -177,6 +188,8 @@ outcomes needed to inspect the findings.
 
 - Watkins & Dayan (1992), Q-learning. https://doi.org/10.1007/BF00992698
 - Ng, Harada & Russell (1999), policy-invariant reward shaping. https://people.eecs.berkeley.edu/~pabbeel/cs287-fa09/readings/NgHaradaRussell-shaping-ICML1999.pdf
+- Mnih et al. (2015), Human-level control through deep reinforcement learning. https://doi.org/10.1038/nature14236
+- Amodei et al. (2016), Concrete Problems in AI Safety. https://arxiv.org/abs/1606.06565
 - Leike et al. (2017), AI Safety Gridworlds. https://arxiv.org/abs/1711.09883
 - Schulman et al. (2017), PPO. https://arxiv.org/abs/1707.06347
 - Burda et al. (2018), Random Network Distillation. https://arxiv.org/abs/1810.12894

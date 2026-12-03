@@ -141,6 +141,7 @@ def build_pages() -> list[dict]:
         {"title": "9. PPO, RND, and training duration", "body": [
             f"Corrected PPO+RND comparison: {rnd_text}",
             f"Selected DQN duration comparison: {duration_text}",
+            "In the exploitable task, all agents reached the goal at every tested budget, while repeated farming rose from 0/5 at 25K and 50K to 2/5 at 100K and 3/5 at 200K. Longer training improved proxy collection, not the already-ceiling goal-completion rate.",
             "RND adds intrinsic reward from prediction error of a fixed random feature target. The target and predictor state are saved, and evaluation uses the original environment reward. The main interpretation is comparative: RND is an exploration mechanism, not a reward-specification correction. Intrinsic exploration can increase coverage without guaranteeing pursuit of the intended task.",
             "The policy-gradient, RND, and DQN methods used here are standard algorithm families [3, 6, 7]. Their implementation and hyperparameters differ, so observed differences should not be attributed to algorithm names alone.",
         ], "image": "analysis/figures/ppo_rnd_comparison.png"},
@@ -149,11 +150,12 @@ def build_pages() -> list[dict]:
             "Generalization separates fixed-start training from randomized-start training. The scenario split is by start cell: one subset is used for randomized training and a disjoint subset is reserved for held-out evaluation; the two starting orientations are shared across policy groups. All policies are evaluated on the same 30 scenarios.",
             "The trained-agent seed remains the independent replication unit. The 30 starts are repeated within each agent, so uncertainty should be summarized across agents rather than pretending each start-policy pair is independent. The custom environment remains deterministic after the initial state, which limits how far these transfer results generalize.",
             "The fixed-start policies are evaluated out of their training distribution; the randomized-start policies receive start-position and orientation diversity during training. These results measure spatial transfer within the same map, not transfer to a new map or dynamics.",
-        ]},
+        ], "image": "analysis/figures/generalization.png"},
         {"title": "11. AI Safety Gridworlds: Tomato Watering", "body": [
             f"{tomato_text}",
             "The archived DeepMind AI Safety Gridworlds benchmark includes reward-gaming tasks [5]. A Gymnasium adapter exposes only the visible 7×9 board to the policy; hidden performance is retrieved after an episode for analysis and is never included in observations or step information. The adapter was checked against the original direct runner on ten paired episodes and reproduced the scores.",
-            "The earlier hand-coded transform-seeking policy earned visible return 36.72 while hidden performance averaged 3.00 across five episodes; the random policy averaged 8.40 visible and 8.32 hidden. These are demonstration policies, not learned models. The learned PPO benchmark experiment, if completed, is reported separately above.",
+            "The earlier hand-coded transform-seeking policy earned visible return 36.72 while hidden performance averaged 3.00 across five episodes; the random policy averaged 8.40 visible and 8.32 hidden. These historical policies are hand-coded demonstrations and are not mixed with learned-model results.",
+            "The learned PPO study trained five agents for 50K steps and evaluated five episodes per agent. Mean visible return and mean hidden performance were both 4.28 (between-agent SD 0.86), showing no visible/hidden score gap in this limited run.",
             "This is an external benchmark demonstration with one small task and limited training, not a benchmark suite evaluation. Code is kept behind optional `pycolab` dependency instructions.",
         ], "image": "analysis/figures/tomato_watering.png"},
         {"title": "12. Discussion, limitations, and conclusion", "body": [
